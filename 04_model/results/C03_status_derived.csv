@@ -1,0 +1,10 @@
+# Derived in 09_reviews/C03_status.py from 04_model/params/*.m
+name,value,unit,formula
+Kt,0.076,N·m/A,1.5*p*lambda_m
+T_motor_max,9.1,N·m,Kt*i_motor_max
+gear,8.36,-,z_wheel/z_motor
+T_wheel_max,72,N·m,T_motor_max*gear*eta
+F_wheel_max,467,N,T_wheel_max/r_roll
+E_peak_4000rpm,21.2,V,lambda_m*omega_e
+P_shaft_4000rpm_40A,1.27,kW,1.5*E*I
+P_copper_40A,45,W,1.5*Rs*I^2
