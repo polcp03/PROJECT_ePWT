@@ -9,6 +9,10 @@
 //        dead ESP32 or a cut CAN cable.
 //   arm  sends 0 A until the VESC is answering AND the grip has read "rest" for 0.5 s,
 //        at power-up and after every CAN loss.
+//   brake (added 2026-12-10 from task vcu-brake, Pol to confirm): front brake on GPIO 32,
+//        switch to GND, internal pull-up. Pressed for 2 readings (20 ms) -> 0 A and back to
+//        WAIT_REST: torque returns only with the brake released and the grip at rest 0.5 s.
+//        The switch is normally open, so a cut brake wire reads "not braking".
 //
 // Fixes after the first unplug test (2026-11-05):
 //   1. VESC data older than 100 ms is shown as "--", never as the last good value.
@@ -18,14 +22,19 @@
 // Timeout measurement: type "silence" + Enter. The ESP32 stops sending, keeps listening,
 // and prints how many ms after its last frame the VESC's motor current reached ~0 A.
 //
-// Wiring: as can_vesc (HSPI, SO divider) + CAN-H/CAN-L to the VESC. Throttle as throttle_cal.
+// Wiring: the soldered VCU board, rev J (vcu-design/vcu-pinout.md, "As built"). The
+// breadboard of 2026-11-05 used SCK 14, MISO 27, MOSI 13, CS 26.
+// On this board the grip reads 735 mV at rest and 2346 mV at full (R5 is 10 k), so with the
+// contract's 2550 mV "full" the request tops out near 8.8 A, not 10 A. Not changed here:
+// the map is Pol's number.
 
 #include <SPI.h>
 #include <mcp_can.h>
 
 // ---- pins ----
-const int8_t PIN_SCK = 14, PIN_MISO = 27, PIN_MOSI = 13, PIN_CS = 26;
+const int8_t PIN_SCK = 25, PIN_MISO = 33, PIN_MOSI = 26, PIN_CS = 14;
 const int PIN_THROTTLE = 35;
+const int PIN_BRAKE = 32;      // LOW = pressed
 
 // ---- contract numbers ----
 const int32_t MV_ZERO  = 900;    // at or below: 0 %
@@ -37,6 +46,7 @@ const uint32_t SEND_MS = 10;
 const uint32_t ARM_MS  = 500;
 const uint32_t VESC_STALE_MS = 100;  // STATUS_1 arrives every ~21 ms; 100 ms = ~5 missing
 const uint32_t RESET_MIN_MS = 500;   // do not reset the MCP2515 more often than this
+const uint8_t  BRAKE_READS = 2;      // consecutive 10 ms readings before the brake counts
 
 // ---- silence test ----
 const float    ZERO_A = 0.5f;        // "current is zero" threshold, A
@@ -120,6 +130,7 @@ void setup() {
   delay(500);
   analogReadResolution(12);
   analogSetPinAttenuation(PIN_THROTTLE, ADC_11db);
+  pinMode(PIN_BRAKE, INPUT_PULLUP);
 
   canSpi.begin(PIN_SCK, PIN_MISO, PIN_MOSI, PIN_CS);
   if (!canInit()) {
@@ -134,7 +145,9 @@ void loop() {
   // lastSend starts at "now" (set on the first loop), so the 10 ms schedule does not
   // burst to catch up with the time spent in setup().
   static uint32_t lastSend = millis(), lastPrint = 0, restSince = 0, lastReset = 0;
-  static uint32_t sent = 0, sendFail = 0, canLosses = 0;
+  static uint32_t sent = 0, sendFail = 0, canLosses = 0, brakeCuts = 0;
+  static uint8_t brakeLow = 0;
+  static bool braking = false;
   static uint32_t silenceStart = 0, lastFrameMs = 0;
   static int32_t mv = 0, reqMa = 0;
 
@@ -181,9 +194,17 @@ void loop() {
     mv = readThrottleMv();
     int32_t ma = throttleToMa(mv);
 
+    // Brake: counts only after BRAKE_READS readings in a row, so one noise spike is not a brake.
+    if (digitalRead(PIN_BRAKE) == LOW) { if (brakeLow < 255) brakeLow++; } else brakeLow = 0;
+    braking = brakeLow >= BRAKE_READS;
+    if (braking && state == ARMED) {
+      state = WAIT_REST; restSince = 0;
+      brakeCuts++;
+    }
+
     switch (state) {
       case WAIT_REST:
-        if (ma == 0 && vescFresh()) {
+        if (ma == 0 && vescFresh() && !braking) {
           if (restSince == 0) restSince = millis();
           if (millis() - restSince >= ARM_MS) state = ARMED;
         } else {
@@ -220,14 +241,14 @@ void loop() {
   if (millis() - lastPrint >= 200) {
     lastPrint = millis();
     if (vescFresh())
-      Serial.printf("%4ld mV | %-9s | ask %5.2f A | VESC ok %5.1f A %6ld erpm | sent %lu fail %lu losses %lu | TXerr %u\n",
-                    (long)mv, stateName[state], reqMa / 1000.0f, vesc.amps, vesc.erpm,
+      Serial.printf("%4ld mV | brake %s | %-9s | ask %5.2f A | VESC ok %5.1f A %6ld erpm | sent %lu fail %lu losses %lu brake cuts %lu | TXerr %u RXerr %u\n",
+                    (long)mv, braking ? "ON " : "off", stateName[state], reqMa / 1000.0f, vesc.amps, vesc.erpm,
                     (unsigned long)sent, (unsigned long)sendFail, (unsigned long)canLosses,
-                    can.errorCountTX());
+                    (unsigned long)brakeCuts, can.errorCountTX(), can.errorCountRX());
     else
-      Serial.printf("%4ld mV | %-9s | ask %5.2f A | VESC --  (silent)         | sent %lu fail %lu losses %lu | TXerr %u\n",
-                    (long)mv, stateName[state], reqMa / 1000.0f,
+      Serial.printf("%4ld mV | brake %s | %-9s | ask %5.2f A | VESC --  (silent)         | sent %lu fail %lu losses %lu brake cuts %lu | TXerr %u RXerr %u\n",
+                    (long)mv, braking ? "ON " : "off", stateName[state], reqMa / 1000.0f,
                     (unsigned long)sent, (unsigned long)sendFail, (unsigned long)canLosses,
-                    can.errorCountTX());
+                    (unsigned long)brakeCuts, can.errorCountTX(), can.errorCountRX());
   }
 }

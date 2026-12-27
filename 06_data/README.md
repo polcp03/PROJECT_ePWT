@@ -126,3 +126,66 @@ rider; CG height 0.31 m empty (measured), ≈ 0.51 m with rider (estimated).
 2. Drop the instrument's files into `raw/`, without renaming or trimming.
 3. Add a section here: what was measured, with which setup and which script reads it.
 4. The output figure goes to `04_model/results/`, never next to the data.
+
+---
+
+## `2026-12-10_vcu_throttle_bench` — first throttle test on the soldered VCU board
+
+Throttle grip → VCU perfboard (rev J) → CAN → VESC, wheels in the air, ESP32 on laptop USB.
+Firmware `05_firmware/arduino/can_throttle` (request capped at 10 A; 8.8 A reached, because
+the grip tops out at 2346 mV on this board), with the front-brake cut added the same day.
+Not recorded on the SD: this firmware has no SD module. The file is the serial monitor's log,
+one status line every 200 ms.
+
+| Path | What |
+|---|---|
+| `raw/can_throttle_serial.log` | 7.6 min, 2 262 status lines. The test itself starts at 22:11:12 |
+
+Read from the log: 45 300 current frames sent, 0 send failures, 0 CAN losses, TX and RX error
+counters 0, VESC status never stale. Top speed 15 459 erpm. Two brake presses at about
+15 000 erpm: request 0 A on the next line both times, no torque until the grip went back to
+rest. Throttle reading at a steady grip with the motor spinning: about 15 mV peak to peak.
+The USB port dropped for 3 s at 22:10:51, motor stopped, before the test: Pol unplugged it.
+The VESC timeout (`silence`) was not repeated on this board.
+
+**Second test, same evening, recorded on the SD by the new `05_firmware/arduino/vcu`**
+(throttle and logging in one firmware; this run had a 30 A cap and the brake cut):
+
+| Path | What |
+|---|---|
+| `raw/log_002_usb.csv` | `log_002.csv` as downloaded from the card over USB (`cat`), 250 s, 84 801 lines, 0 unreadable. One download only, not the majority of three |
+| `raw/vcu_serial_log_002_live.log` | The serial monitor during the same run, five lines a second |
+
+71 535 frames, 12 514 VCU lines exactly 20.0 ms apart, every error counter 0. Peaks 28.6 A
+motor, 23.0 A battery, 15 481 erpm; pack 51.2 V down to 46.2 V; motor temperature
+21.4–22.1 °C from the NTC (VESC status message 4). In this file the last `#vcu` column is
+mA; from `log_003` on it is a share of the VESC's limit (see `sd_log.h`).
+
+The card also holds `log_001.csv` (`can_logger`, VESC on, motor stopped, 315 s, 0 errors),
+not copied to the PC. Copy both with a card reader.
+
+
+## 2026-12-11_straight_test
+
+First run on the ground, board powered from the 12 V converter, no PC. Firmware
+`05_firmware/arduino/vcu` (direct throttle, brake recorded only). Files copied from the card
+with a reader; `log_001`–`log_003` are the earlier bench files.
+
+| File | What |
+|---|---|
+| `log_004.csv` | 15.8 s, two short pulls (22.8 A). Ends in the middle of a line: the recording stopped by itself |
+| `log_005.csv` | 81.7 s, three pulls. Peaks 95.0 A motor, 37.3 A battery, 6268 erpm, pack 51.1 → 43.7 V. VESC frames stop at 53.1 s |
+| `log_006.csv` | 30 s, no VESC frames at all |
+
+Findings (11 Dec, causes not confirmed):
+- **CAN lost at 53.1 s** of `log_005` and never back. The VCU dropped to WAIT_REST and asked 0,
+  as designed. TX error counter stayed 0 while every request was aborted, unlike a VESC that is
+  simply off (128): suspect the MCP2515 left normal mode.
+- **Wheel sensor reads noise, not magnets**: ~990 counts/s (the 1 ms filter ceiling) and
+  30–40 thousand rejected edges/s whenever motor current flows, 0 counts while coasting.
+- **SPI read-back errors on converter power**: 123 by the end, about one per second, 0 on USB.
+- No resets, no late cycles, VCU lines 20.0 ms apart throughout.
+- `log_007.csv`: 319 s at standstill on converter power. CAN lost 2.7 s after power-on,
+  corrupted SPI reads 2 → 734, wheel 0 counts with the wheel turned by hand. A bad ground wire
+  (CAN module at 1.5 V) was found afterwards; not re-tested.
+- `noise_vs_current.png`: `log_005`, wheel-input noise against motor current.

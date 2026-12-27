@@ -1,0 +1,21 @@
+** Drc report for trial_power.kicad_pcb **
+** Created on 2026-12-11T17:10:47 **
+** Report includes: Errors, Warnings, Exclusions **
+
+** Found 0 DRC violations **
+
+** Found 0 unconnected pads **
+
+** Found 1 Footprint errors **
+[net_conflict]: Pad missing net given by schematic (unconnected-(U2-NC-Pad4))
+    Local override; warning
+    @(42.1375 mm, 22.9500 mm): Pad 4 [<no net>] of U2 on F.Cu
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **

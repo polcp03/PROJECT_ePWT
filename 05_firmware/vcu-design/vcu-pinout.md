@@ -53,6 +53,101 @@ not move), and the SD moves to MOSI 5, CS 17.
 **Motor NTC** (bought 2026-11-01): 10 kΩ on the **VESC** Hall plug, pins TEMP and GND (check
 the pin on the board), beta set in VESC Tool. It never touches the VCU.
 
+## As built: rev J on the perfboard, bring-up status (29 Nov 2026)
+
+This section is the truth for the soldered board. Where the table below disagrees, this wins;
+the table and the drawings have not been updated yet.
+
+**Pins as soldered**
+
+| Function | GPIO | Note |
+|---|---|---|
+| CAN SCK / SI / SO / CS | 25 / 26 / 33 / 14 | SO through R1 1 kΩ and R2 = two 1 kΩ in series. **INT not connected** (it was soldered to GPIO 33 by mistake and put 4.5 V on it; removed) |
+| SD SCK / MISO / MOSI / CS | 18 / 19 / 5 / 17 | Card: 64 GB, formatted FAT32 from the ESP32 |
+| IMU SDA / SCL | 21 / **23** | SCL moved from 22 during fault-finding. GPIO 22 is left unused |
+| Throttle | 35 | R4 1 kΩ, **R5 10 kΩ** (not 100 kΩ), C2 100 nF. Rest 735 mV, full 2346 mV, unplugged 142 mV |
+| Brake | 32 | Internal pull-up. Reads pressed / released correctly |
+| Wheel speed | 34 | R3 10 kΩ pull-up fitted. Sensor not connected yet |
+
+**Tested with `arduino/board_test` on USB power**
+
+| Part | Result |
+|---|---|
+| CAN (MCP2515, loopback) | PASS, 100 of 100 frames |
+| IMU (second module) | PASS, 617 readings in 5 min, none lost, address 0x6B |
+| Throttle, brake | PASS |
+| SD | **FAIL since the IMU was replaced.** It passed before (write and read back) |
+| CAN against the VESC, wheel speed | not tested |
+
+**Update, 10 Dec 2026**
+
+- **SD fixed.** Cause: the SD module's 3V3 pin (W8) had no copper path to the 3V3 rail. Pol
+  measured 2.5 V at W8 and about 15 kΩ from L19 to W8; the module was being fed through its
+  data lines. Fix: one new wire, L19 to W8. `board_test` then reports SD PASS (59 652 MB card,
+  write and read back). Passed once at boot; the five-minute recording is still to do.
+- **IMU does not answer** (it passed on 29 Nov). SDA and SCL both read 0 with pull-up and with
+  pull-down. Not investigated: the IMU is out of scope until a ride is recorded.
+- CAN loopback still passes. Throttle unplugged (142 mV), brake and wheel inputs alive.
+- `arduino/can_logger` did not compile on the PC: the `mcp_can` library was no longer
+  installed (the Arduino libraries folder is gone). Reinstalled, **`mcp_can` 1.5.1**.
+- **`can_logger` flashed on this board and recording against the VESC**, wheels in the air,
+  motor stopped, on USB power: `log_001.csv`, 315 s, about 89 900 frames (about 285 per second),
+  3.8 MB, 0 queue drops, 0 overflows, 0 RX / TX / SPI errors, no resets. This is the first CAN
+  test against the VESC on the perfboard, and the five-minute SD check.
+- **Throttle by CAN on this board, wheels in the air** (`can_throttle`, pins moved to rev J,
+  front-brake cut added): 45 300 frames, 0 failures, 0 CAN losses, error counters 0, up to
+  8.8 A asked and 15 459 erpm. Brake pressed twice at speed: 0 A on the next status line, no
+  re-arm until the grip was at rest. Throttle noise with the motor spinning: about 15 mV
+  peak to peak. Log and detail: `06_data/README.md`, campaign `2026-12-10_vcu_throttle_bench`.
+- **Throttle and SD recording in one firmware** (`arduino/vcu`): `log_002.csv`, 250 s, wheels
+  in the air, up to 28.6 A motor and 23.0 A battery, every error counter 0, read back from the
+  card with 0 unreadable lines. Motor temperature from the NTC arrives over CAN (21.6 °C).
+  Results and what is not done: [`arduino/vcu/README.md`](../arduino/vcu/README.md).
+- Pol's decisions, 10 Dec: direct throttle (the VESC's limits are the only ones), and the
+  front brake is recorded but cuts nothing. The firmware on the board now is `vcu` with both.
+- The 3 s USB drop before the first throttle test was Pol unplugging it.
+- Not done: direct throttle with the motor, the VESC timeout test on this board, the wheel
+  sensor, any test with load, a ride.
+
+**Update, 11 Dec 2026 (work stopped here).** First run on the ground, board on the 12 V → 5 V
+converter, no PC. Data and findings: `06_data/README.md`, `2026-12-11_straight_test`.
+
+- Direct throttle works under load: 95.0 A motor, 37.3 A battery, request and delivered
+  current within a few amps (`log_005`).
+- **CAN lost on converter power.** At 53 s of the ride, and 2.7 s after power-on in a later
+  standstill test (`log_007`). Found afterwards: a bad ground wire left the CAN module with
+  1.5 V. Repaired; **not re-tested**.
+- **Wheel sensor not working.** Reads inverter noise while the motor pulls, nothing while
+  coasting, nothing when turned by hand on converter power.
+- **Open fault, last thing seen:** after the ground repair, on converter power the ESP32 shows
+  the red LED only, does not start and gets very hot. On USB it runs normally (armed, VESC
+  answering, 0 errors). Not diagnosed. Do not power it from the converter until the converter
+  output and the voltage at the ESP32's 5 V pin have been measured.
+- Firmware changes proposed and not made: restart the MCP2515 when it leaves normal mode,
+  retry a failed card write, shut the wheel input off when it floods.
+
+**Open faults**
+
+1. **SD does not start.** *(Fixed on 10 Dec 2026, see the update above.)* The card answers the first command (CMD0 → 01) and nothing after.
+   Pol measured about 1.5 V at the SD module on USB power and the right voltage on the external
+   supply. Not explained: the 3V3 rail itself is fine (no ESP32 resets, IMU stable). Next step,
+   on USB only, black probe on A26: L1 (5 V), L19 (3V3), W8 (SD 3V3), W13 (SD ground).
+2. **Windows reports a faulty USB device when the external 5 V and USB are both connected.**
+   Until understood, one supply at a time. Unknown: where the external 5 V comes from.
+3. **IMU SDO is floating**, so the address can flip between 0x6A and 0x6B. Wire SDO to ground
+   before fitting the board on the quad.
+
+**What broke and why**
+
+- The first IMU on this board died: its SCL pin leaked to ground once warm (worked about 90 s
+  from cold, then SCL sat at 1 V). Most likely cause: the J-terminal ground screw was not making
+  contact, so the whole board floated at 5 V with power on.
+- Lesson for the next board: modules in sockets, never soldered in, and tinned wire ends or
+  ferrules in the screw terminals.
+
+**Firmware:** `arduino/can_logger` already has the CAN and SD pins above and compiles; it has
+not been flashed on this board. It has no IMU, brake or throttle module yet.
+
 ## Every pin
 
 | GPIO | Signal | Type | Device | Electrical condition | Status |

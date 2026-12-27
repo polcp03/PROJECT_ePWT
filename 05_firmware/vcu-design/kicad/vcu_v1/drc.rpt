@@ -1,0 +1,29 @@
+** Drc report for vcu_v1.kicad_pcb **
+** Created on 2026-12-23T00:53:10 **
+** Report includes: Errors, Warnings, Exclusions **
+
+** Found 3 DRC violations **
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(0.0000 mm, 0.0000 mm): Rectangle on Edge.Cuts
+    @(36.7000 mm, 80.3500 mm): Segment of J8 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(0.0000 mm, 0.0000 mm): Rectangle on Edge.Cuts
+    @(46.1000 mm, 80.3500 mm): Segment of J8 on F.Silkscreen
+[lib_footprint_mismatch]: Footprint 'ESP32-WROOM-32UE' does not match copy in library 'RF_Module'
+    Local override; warning
+    @(26.0000 mm, 26.0000 mm): Footprint U3
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **

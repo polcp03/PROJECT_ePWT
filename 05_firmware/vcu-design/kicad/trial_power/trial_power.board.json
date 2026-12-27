@@ -1,0 +1,324 @@
+{
+ "name": "trial_power",
+ "parts": [
+  {
+   "ref": "J1",
+   "value": "12V_IN",
+   "footprint": "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
+   "uuid": "2bcd19a3-99ca-5d1f-b20b-20c8c6210ab8",
+   "lcsc": "",
+   "nets": {
+    "1": "VBAT",
+    "2": "GND"
+   },
+   "fields": {
+    "Datasheet": "",
+    "Description": "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+   }
+  },
+  {
+   "ref": "F1",
+   "value": "1.1A hold",
+   "footprint": "Fuse:Fuse_1812_4532Metric",
+   "uuid": "60479c55-ea52-5d44-b2a6-c8f67c124be9",
+   "lcsc": "",
+   "nets": {
+    "1": "VBAT",
+    "2": "VFUSE"
+   },
+   "fields": {
+    "Datasheet": "",
+    "Description": "Resettable fuse, polymeric positive temperature coefficient"
+   }
+  },
+  {
+   "ref": "D1",
+   "value": "SS34",
+   "footprint": "Diode_SMD:D_SMA",
+   "uuid": "64a54456-c27a-57cc-9dc4-2d6fc7b2d506",
+   "lcsc": "",
+   "nets": {
+    "1": "VIN",
+    "2": "VFUSE"
+   },
+   "fields": {
+    "Datasheet": "https://www.vishay.com/docs/88751/ss32.pdf",
+    "Description": "40V 3A Schottky Diode, SMA"
+   }
+  },
+  {
+   "ref": "D2",
+   "value": "SMBJ16A",
+   "footprint": "Diode_SMD:D_SMB",
+   "uuid": "a64015c1-ce4d-573d-860a-62d3355842ac",
+   "lcsc": "",
+   "nets": {
+    "1": "VIN",
+    "2": "GND"
+   },
+   "fields": {
+    "Datasheet": "",
+    "Description": "Bidirectional transient-voltage-suppression diode"
+   }
+  },
+  {
+   "ref": "C1",
+   "value": "10u 50V",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "uuid": "55f5d42b-7b57-5a13-8b34-e9afda1c01ad",
+   "lcsc": "",
+   "nets": {
+    "1": "VIN",
+    "2": "GND"
+   },
+   "fields": {
+    "Datasheet": "",
+    "Description": "Unpolarized capacitor"
+   }
+  },
+  {
+   "ref": "C2",
+   "value": "100n 50V",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "uuid": "4ee7a041-6827-5cfd-95f9-33fedffd1cc5",
+   "lcsc": "",
+   "nets": {
+    "1": "VIN",
+    "2": "GND"
+   },
+   "fields": {
+    "Datasheet": "",
+    "Description": "Unpolarized capacitor"
+   }
+  },
+  {
+   "ref": "U1",
+   "value": "AP63205WU",
+   "footprint": "Package_TO_SOT_SMD:TSOT-23-6",
+   "uuid": "94643ab7-2ff7-56c1-80c5-018c36933d92",
+   "lcsc": "",
+   "nets": {
+    "1": "+5V",
+    "2": "VIN",
+    "3": "VIN",
+    "4": "GND",
+    "5": "SW",
+    "6": "BST"
+   },
+   "fields": {
+    "Datasheet": "https://www.diodes.com/assets/Datasheets/AP63200-AP63201-AP63203-AP63205.pdf",
+    "Description": "2A, 1.1MHz Buck DC/DC Converter, fixed 5.0V output voltage, TSOT-23-6"
+   }
+  },
+  {
+   "ref": "C3",
+   "value": "100n",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "uuid": "cb71c524-b56d-5411-af99-92f35bd18ef5",
+   "lcsc": "",
+   "nets": {
+    "1": "BST",
+    "2": "SW"
+   },
+   "fields": {
+    "Datasheet": "",
+    "Description": "Unpolarized capacitor"
+   }
+  },
+  {
+   "ref": "L1",
+   "value": "6.8u 3A",
+   "footprint": "Inductor_SMD:L_APV_ANR4030",
+   "uuid": "e56850fb-aee3-58fe-9c7e-c227121f0b41",
+   "lcsc": "",
+   "nets": {
+    "1": "SW",
+    "2": "+5V"
+   },
+   "fields": {
+    "Datasheet": "",
+    "Description": "Inductor"
+   }
+  },
+  {
+   "ref": "C4",
+   "value": "22u 16V",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "uuid": "69bbe030-6390-5ebf-b23b-01419b625d94",
+   "lcsc": "",
+   "nets": {
+    "1": "+5V",
+    "2": "GND"
+   },
+   "fields": {
+    "Datasheet": "",
+    "Description": "Unpolarized capacitor"
+   }
+  },
+  {
+   "ref": "C5",
+   "value": "22u 16V",
+   "footprint": "Capacitor_SMD:C_1206_3216Metric",
+   "uuid": "22dddb92-2eac-55db-ab35-a00fd4a2e7b6",
+   "lcsc": "",
+   "nets": {
+    "1": "+5V",
+    "2": "GND"
+   },
+   "fields": {
+    "Datasheet": "",
+    "Description": "Unpolarized capacitor"
+   }
+  },
+  {
+   "ref": "U2",
+   "value": "AP2112K-3.3",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+   "uuid": "72fbae0f-b133-5473-95e7-c4b7fb4a5018",
+   "lcsc": "",
+   "nets": {
+    "1": "+5V",
+    "2": "GND",
+    "3": "+5V",
+    "5": "+3V3"
+   },
+   "fields": {
+    "Datasheet": "https://www.diodes.com/assets/Datasheets/AP2112.pdf",
+    "Description": "600mA low dropout linear regulator, with enable pin, 3.8V-6V input voltage range, 3.3V fixed positive output, SOT-23-5"
+   }
+  },
+  {
+   "ref": "C6",
+   "value": "1u",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "uuid": "64bb5063-391f-5dab-8258-500ba5e5d71c",
+   "lcsc": "",
+   "nets": {
+    "1": "+5V",
+    "2": "GND"
+   },
+   "fields": {
+    "Datasheet": "",
+    "Description": "Unpolarized capacitor"
+   }
+  },
+  {
+   "ref": "C7",
+   "value": "1u",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric",
+   "uuid": "714529da-667c-5815-834f-7071f2d80217",
+   "lcsc": "",
+   "nets": {
+    "1": "+3V3",
+    "2": "GND"
+   },
+   "fields": {
+    "Datasheet": "",
+    "Description": "Unpolarized capacitor"
+   }
+  },
+  {
+   "ref": "R1",
+   "value": "1k",
+   "footprint": "Resistor_SMD:R_0603_1608Metric",
+   "uuid": "303efb84-5337-5b95-a886-e27a1787279c",
+   "lcsc": "",
+   "nets": {
+    "1": "+3V3",
+    "2": "LED_A"
+   },
+   "fields": {
+    "Datasheet": "",
+    "Description": "Resistor"
+   }
+  },
+  {
+   "ref": "D3",
+   "value": "green",
+   "footprint": "LED_SMD:LED_0603_1608Metric",
+   "uuid": "e02eac93-269e-51da-8beb-504443af29e0",
+   "lcsc": "",
+   "nets": {
+    "1": "GND",
+    "2": "LED_A"
+   },
+   "fields": {
+    "Datasheet": "",
+    "Description": "Light emitting diode"
+   }
+  },
+  {
+   "ref": "TP1",
+   "value": "VIN",
+   "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+   "uuid": "72e1ef97-0185-511a-be62-5e8c5e61a0fb",
+   "lcsc": "",
+   "nets": {
+    "1": "VIN"
+   },
+   "fields": {
+    "Datasheet": "",
+    "Description": "test point"
+   }
+  },
+  {
+   "ref": "TP2",
+   "value": "5V",
+   "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+   "uuid": "dee424cd-62cd-537d-8728-9ad17c2e25b7",
+   "lcsc": "",
+   "nets": {
+    "1": "+5V"
+   },
+   "fields": {
+    "Datasheet": "",
+    "Description": "test point"
+   }
+  },
+  {
+   "ref": "TP3",
+   "value": "3V3",
+   "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+   "uuid": "ff372e6f-933d-5f9a-9c7a-77227fee3137",
+   "lcsc": "",
+   "nets": {
+    "1": "+3V3"
+   },
+   "fields": {
+    "Datasheet": "",
+    "Description": "test point"
+   }
+  },
+  {
+   "ref": "TP4",
+   "value": "GND",
+   "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+   "uuid": "32a4bd16-de83-5d26-920e-b08b6690a948",
+   "lcsc": "",
+   "nets": {
+    "1": "GND"
+   },
+   "fields": {
+    "Datasheet": "",
+    "Description": "test point"
+   }
+  },
+  {
+   "ref": "J2",
+   "value": "OUT",
+   "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
+   "uuid": "2b743aee-df81-5548-9538-0ae2875cf7bc",
+   "lcsc": "",
+   "nets": {
+    "1": "+5V",
+    "2": "+3V3",
+    "3": "GND"
+   },
+   "fields": {
+    "Datasheet": "",
+    "Description": "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"
+   }
+  }
+ ],
+ "root": "a7f36b0f-04e3-50c9-89fb-7cccf658d2c9"
+}
